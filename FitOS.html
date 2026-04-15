@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#e8ff47">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="FitOS">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>FitOS — Personal Cut Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--surface:#111;--card:#161616;--border:#222;--accent:#e8ff47;--accent2:#ff6b35;--text:#f0f0f0;--muted:#666;--green:#4ade80;--blue:#60a5fa;--purple:#a78bfa;--red:#f87171;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.6;min-height:100vh;overflow-x:hidden;}
+
+/* ── TOP BAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;}
+.topbar-btn{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:8px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;}
+.topbar-btn:hover{background:rgba(255,255,255,.1);}
+.topbar-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--accent);}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,#0a0a0a 0%,#111 50%,#0d0d0d 100%);border-bottom:1px solid var(--border);padding:28px 20px 24px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:350px;height:350px;background:radial-gradient(circle,rgba(232,255,71,.07) 0%,transparent 70%);pointer-events:none;}
+.hero-tag{display:inline-block;background:var(--accent);color:#000;font-family:'Space Mono',monospace;font-size:9px;font-weight:700;letter-spacing:2px;padding:3px 10px;border-radius:2px;text-transform:uppercase;margin-bottom:10px;}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,10vw,72px);letter-spacing:3px;line-height:.95;color:var(--text);}
+.hero h1 span{color:var(--accent);}
+.hero-sub{margin-top:10px;color:var(--muted);font-size:12px;font-family:'Space Mono',monospace;}
+.stats-row{display:flex;justify-content:center;gap:20px;margin-top:20px;flex-wrap:wrap;}
+.stat{text-align:center;}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent);letter-spacing:1px;}
+.stat-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-family:'Space Mono',monospace;}
+
+/* ── TABS ── */
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--border);background:var(--surface);padding:0 8px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:12px 14px;font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;font-family:'Space Mono',monospace;background:none;border-top:none;border-left:none;border-right:none;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* ── SECTIONS ── */
+.section{display:none;padding:18px 14px;max-width:700px;margin:0 auto;}
+.section.active{display:block;}
+.section-label{font-size:9px;font-family:'Space Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin:18px 0 10px;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.card-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:1px;}
+.card-sub{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;}
+
+/* ── MUSCLE TAGS (clickable) ── */
+.muscle-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px;}
+.muscle-tag{font-size:9px;font-family:'Space Mono',monospace;padding:3px 8px;border-radius:4px;border:1px solid;cursor:pointer;transition:all .2s;user-select:none;}
+.muscle-tag:hover{opacity:.75;transform:scale(.97);}
+.muscle-tag:active{transform:scale(.93);}
+.tag-chest{border-color:#f87171;color:#f87171;}
+.tag-back{border-color:#60a5fa;color:#60a5fa;}
+.tag-shoulder{border-color:#a78bfa;color:#a78bfa;}
+.tag-arms{border-color:#fb923c;color:#fb923c;}
+.tag-legs{border-color:#4ade80;color:#4ade80;}
+.tag-core{border-color:var(--accent);color:var(--accent);}
+
+/* ── EXERCISE LIST ── */
+.exercise-list{list-style:none;}
+.exercise-item{display:flex;align-items:center;justify-content:space-between;padding:9px 5px;border-bottom:1px solid var(--border);gap:10px;cursor:pointer;border-radius:6px;margin:0 -5px;transition:background .15s;}
+.exercise-item:last-child{border-bottom:none;}
+.exercise-item:hover{background:rgba(232,255,71,.05);}
+.ex-name{font-size:13px;font-weight:500;flex:1;}
+.ex-name::after{content:' ▸';font-size:9px;color:var(--accent);opacity:.5;}
+.ex-target{font-size:10px;color:var(--muted);}
+.ex-sets{font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);background:rgba(232,255,71,.08);padding:2px 7px;border-radius:4px;white-space:nowrap;}
+
+/* ── WEEK GRID ── */
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px;}
+.week-day{background:var(--card);border:1px solid var(--border);border-radius:7px;padding:8px 2px;text-align:center;cursor:pointer;transition:all .2s;}
+.week-day:hover:not(.rest){border-color:var(--accent);transform:translateY(-2px);}
+.week-day.rest{opacity:.4;cursor:default;}
+.week-day-name{font-family:'Space Mono',monospace;font-size:7px;color:var(--muted);text-transform:uppercase;margin-bottom:2px;}
+.week-day-focus{font-family:'Bebas Neue',sans-serif;font-size:9px;letter-spacing:.3px;line-height:1.2;}
+.wd-chest .week-day-focus{color:#f87171;}
+.wd-back .week-day-focus{color:#60a5fa;}
+.wd-legs .week-day-focus{color:#4ade80;}
+.wd-shoulder .week-day-focus{color:#a78bfa;}
+.wd-arms .week-day-focus{color:#fb923c;}
+.wd-full .week-day-focus{color:var(--accent);}
+.wd-rest .week-day-focus{color:var(--muted);}
+
+/* ── CARDIO ── */
+.cardio-card{background:rgba(255,107,53,.06);border:1px solid rgba(255,107,53,.2);border-radius:12px;padding:14px;margin-bottom:10px;}
+.cardio-title{font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--accent2);letter-spacing:1px;margin-bottom:8px;}
+.cardio-row{display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px solid rgba(255,107,53,.1);}
+.cardio-row:last-child{border-bottom:none;}
+.cardio-row span:last-child{font-family:'Space Mono',monospace;font-size:10px;color:var(--accent2);}
+
+/* ── TIP BOX ── */
+.tip-box{background:rgba(232,255,71,.05);border:1px solid rgba(232,255,71,.15);border-radius:9px;padding:10px 12px;margin-bottom:9px;font-size:12px;}
+.tip-box strong{color:var(--accent);}
+
+/* ── DIET ── */
+.macros-summary{background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:16px;margin-bottom:14px;}
+.macros-title{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;margin-bottom:10px;color:var(--accent);}
+.macro-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.macro-label{font-size:10px;font-family:'Space Mono',monospace;width:62px;flex-shrink:0;}
+.macro-bar-bg{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.macro-bar-fill{height:100%;border-radius:3px;}
+.macro-val{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);width:65px;text-align:right;flex-shrink:0;}
+
+.meal-section{margin-bottom:18px;}
+.meal-option{background:var(--card);border:1px solid var(--border);border-radius:9px;margin-bottom:7px;overflow:hidden;}
+.meal-option-header{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;cursor:pointer;transition:background .15s;gap:8px;}
+.meal-option-header:hover{background:rgba(255,255,255,.03);}
+.meal-option-name{font-size:13px;font-weight:600;}
+.meal-option-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+.meal-option-badges{display:flex;gap:5px;align-items:center;flex-shrink:0;}
+.badge{font-family:'Space Mono',monospace;font-size:8px;padding:2px 6px;border-radius:3px;}
+.badge-green{background:rgba(74,222,128,.12);color:var(--green);border:1px solid rgba(74,222,128,.25);}
+.badge-yellow{background:rgba(232,255,71,.1);color:var(--accent);border:1px solid rgba(232,255,71,.2);}
+.meal-expand-icon{color:var(--muted);font-size:11px;transition:transform .2s;flex-shrink:0;}
+.meal-option.open .meal-expand-icon{transform:rotate(180deg);}
+.meal-option-body{display:none;padding:0 12px 12px;border-top:1px solid var(--border);}
+.meal-option.open .meal-option-body{display:block;}
+.meal-items-list{list-style:none;margin-top:8px;}
+.meal-item-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:11px;gap:8px;}
+.meal-item-row:last-child{border-bottom:none;}
+.meal-item-macro{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);text-align:right;flex-shrink:0;}
+.meal-total{margin-top:8px;padding:6px 8px;background:rgba(232,255,71,.05);border-radius:5px;font-family:'Space Mono',monospace;font-size:9px;color:var(--accent);}
+.no-cook-tag{font-size:9px;color:var(--green);font-family:'Space Mono',monospace;margin-top:5px;display:inline-block;}
+
+/* ── GYM CHECKLIST ── */
+.checklist-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px;}
+.checklist-day{background:var(--card);border:1px solid var(--border);border-radius:7px;padding:7px 3px;text-align:center;cursor:pointer;transition:all .2s;position:relative;}
+.checklist-day:hover{border-color:var(--accent);}
+.checklist-day.went{background:rgba(74,222,128,.1);border-color:var(--green);}
+.checklist-day.skipped{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.3);}
+.checklist-day.rest-day{opacity:.4;cursor:default;}
+.cd-date{font-family:'Space Mono',monospace;font-size:8px;color:var(--muted);margin-bottom:2px;}
+.cd-icon{font-size:16px;line-height:1;}
+.cd-label{font-size:7px;font-family:'Space Mono',monospace;margin-top:2px;}
+.checklist-day.went .cd-label{color:var(--green);}
+.checklist-day.skipped .cd-label{color:var(--red);}
+
+.streak-bar{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;display:flex;justify-content:space-around;text-align:center;}
+.streak-stat-val{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent);}
+.streak-stat-val.fire{color:#fb923c;}
+.streak-stat-val.green{color:var(--green);}
+.streak-stat-label{font-size:9px;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;}
+
+/* ── SETTINGS / PROFILE MODALS ── */
+.side-panel{position:fixed;top:0;right:0;width:min(340px,95vw);height:100%;background:var(--surface);border-left:1px solid var(--border);z-index:500;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;}
+.side-panel.open{transform:translateX(0);}
+.side-panel-left{right:auto;left:0;border-left:none;border-right:1px solid var(--border);transform:translateX(-100%);}
+.side-panel-left.open{transform:translateX(0);}
+.panel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:490;display:none;backdrop-filter:blur(2px);}
+.panel-overlay.open{display:block;}
+.panel-header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:2;}
+.panel-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;}
+.panel-close{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);width:30px;height:30px;border-radius:50%;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.panel-body{padding:16px;}
+.panel-section-title{font-size:9px;font-family:'Space Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin:16px 0 10px;display:flex;align-items:center;gap:8px;}
+.panel-section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── INPUT STYLES ── */
+.input-group{display:flex;flex-direction:column;gap:4px;margin-bottom:11px;}
+.input-label{font-size:9px;font-family:'Space Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.input-field{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .2s;width:100%;}
+.input-field:focus{border-color:var(--accent);}
+select.input-field option{background:var(--surface);}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn-primary{background:var(--accent);color:#000;border:none;border-radius:8px;padding:11px 20px;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px;cursor:pointer;width:100%;transition:opacity .2s;margin-top:4px;}
+.btn-primary:hover{opacity:.85;}
+.btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:9px 16px;font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;transition:all .2s;width:100%;margin-top:6px;}
+.btn-outline:hover{background:rgba(232,255,71,.08);}
+
+/* ── BMI ── */
+.bmi-card{border-radius:10px;padding:16px;margin-bottom:14px;text-align:center;border:1px solid;}
+.bmi-number{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:2px;line-height:1;}
+.bmi-label{font-size:11px;font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+.bmi-target-note{font-size:10px;color:var(--muted);margin-top:6px;font-family:'Space Mono',monospace;}
+.bmi-scale{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:12px 0 4px;}
+.bmi-scale-seg{flex:1;}
+.bmi-marker-row{display:flex;justify-content:space-between;font-size:8px;color:var(--muted);font-family:'Space Mono',monospace;}
+.bmi-overweight{background:rgba(251,146,60,.1);border-color:rgba(251,146,60,.4);}
+.bmi-overweight .bmi-number,.bmi-overweight .bmi-label{color:#fb923c;}
+.bmi-normal{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.4);}
+.bmi-normal .bmi-number,.bmi-normal .bmi-label{color:var(--green);}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.calc-stat{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;}
+.calc-stat-val{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);}
+.calc-stat-label{font-size:9px;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;}
+
+/* ── DAYS ACTIVITY SELECTOR ── */
+.days-selector{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px;}
+.day-btn{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 2px;text-align:center;cursor:pointer;transition:all .18s;font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);}
+.day-btn.active{background:rgba(232,255,71,.12);border-color:var(--accent);color:var(--accent);}
+.day-btn-name{font-size:8px;display:block;}
+.day-btn-num{font-family:'Bebas Neue',sans-serif;font-size:14px;display:block;}
+
+/* ── INTEGRATION CARD ── */
+.integration-card{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.integration-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.integration-name{font-size:13px;font-weight:600;flex:1;}
+.integration-status{font-size:9px;color:var(--muted);font-family:'Space Mono',monospace;}
+.integration-badge{font-family:'Space Mono',monospace;font-size:9px;padding:3px 8px;border-radius:4px;flex-shrink:0;}
+.badge-coming{background:rgba(96,165,250,.1);color:var(--blue);border:1px solid rgba(96,165,250,.2);}
+.badge-active{background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.2);}
+
+/* ── MUSCLE MAP MODAL ── */
+.muscle-modal{display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.9);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;}
+.muscle-modal.open{display:flex;}
+.muscle-modal-box{background:var(--card);border:1px solid var(--border);border-radius:16px;width:100%;max-width:380px;overflow:hidden;animation:pop .22s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+.muscle-modal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);}
+.muscle-modal-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;}
+.modal-close{background:rgba(255,255,255,.06);border:none;color:var(--text);width:28px;height:28px;border-radius:50%;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.muscle-modal-body{padding:16px;}
+.muscle-svg-wrap{background:#0d0d0d;border-radius:10px;padding:12px;margin-bottom:12px;display:flex;justify-content:center;}
+.muscle-info{font-size:12px;color:var(--muted);line-height:1.7;}
+.muscle-info strong{color:var(--text);}
+
+/* ── GIF MODAL ── */
+.gif-modal{display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.88);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;}
+.gif-modal.open{display:flex;}
+.gif-modal-box{background:var(--card);border:1px solid var(--border);border-radius:16px;width:100%;max-width:400px;overflow:hidden;animation:pop .22s cubic-bezier(.34,1.56,.64,1);}
+.gif-modal-header{display:flex;align-items:center;justify-content:space-between;padding:13px 15px 9px;border-bottom:1px solid var(--border);}
+.gif-modal-title{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:1px;}
+.gif-modal-body{padding:13px 15px;}
+.gif-modal-target{font-size:9px;font-family:'Space Mono',monospace;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:9px;}
+.gif-container{width:100%;border-radius:9px;overflow:hidden;background:#0d0d0d;min-height:180px;display:flex;align-items:center;justify-content:center;}
+.gif-container img{width:100%;display:block;}
+.gif-loading{display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--muted);font-size:10px;font-family:'Space Mono',monospace;}
+.gif-spinner{width:26px;height:26px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gif-error{color:var(--muted);font-size:10px;font-family:'Space Mono',monospace;text-align:center;padding:14px;line-height:2;}
+.gif-error a{color:var(--accent);text-decoration:none;display:inline-block;margin:3px;padding:6px 12px;border:1px solid rgba(232,255,71,.3);border-radius:5px;}
+.gif-modal-tip{margin-top:9px;font-size:11px;color:var(--muted);line-height:1.6;background:rgba(255,255,255,.03);border-radius:7px;padding:8px 10px;}
+.gif-modal-tip strong{color:var(--text);}
+
+/* ── TIMELINE ── */
+.timeline{position:relative;padding-left:20px;}
+.timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:1px;background:var(--border);}
+.timeline-item{position:relative;margin-bottom:20px;}
+.timeline-dot{position:absolute;left:-17px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--accent);}
+.timeline-month{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px;margin-bottom:3px;}
+.timeline-desc{font-size:11px;color:var(--muted);line-height:1.7;}
+
+/* ── WEARABLE ── */
+.wearable-card{background:rgba(96,165,250,.05);border:1px solid rgba(96,165,250,.2);border-radius:10px;padding:14px;margin-bottom:10px;}
+.wearable-title{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--blue);letter-spacing:1px;margin-bottom:8px;}
+
+@media(max-width:380px){.week-grid,.checklist-grid{grid-template-columns:repeat(4,1fr);}}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <button class="topbar-btn" onclick="openPanel('settings')" title="Settings">⚙️</button>
+  <div class="topbar-title">FIT<span style="color:var(--muted)">OS</span></div>
+  <button class="topbar-btn" onclick="openPanel('profile')" title="Profile">👤</button>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag" id="heroPlanTag">3-Month Cut Plan</div>
+  <h1 id="heroTitle">86 <span>→</span> 75<span>KG</span></h1>
+  <div class="hero-sub" id="heroSub">TAP 👤 TO SET UP YOUR PROFILE</div>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val" id="statLose">11KG</div><div class="stat-label">To Lose</div></div>
+    <div class="stat"><div class="stat-val" id="statBMI">27.4</div><div class="stat-label">Current BMI</div></div>
+    <div class="stat"><div class="stat-val" id="statProtein">155g</div><div class="stat-label">Protein/Day</div></div>
+    <div class="stat"><div class="stat-val" id="statCals">~2050</div><div class="stat-label">Kcal/Day</div></div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="showTab('split',this)">💪 Split</button>
+  <button class="tab" onclick="showTab('tracker',this)">📅 Tracker</button>
+  <button class="tab" onclick="showTab('cardio',this)">🏃 Cardio</button>
+  <button class="tab" onclick="showTab('diet',this)">🥗 Diet</button>
+  <button class="tab" onclick="showTab('tips',this)">📋 Tips</button>
+</div>
+
+<!-- ══════════ SPLIT ══════════ -->
+<div id="split" class="section active">
+  <div class="section-label">Weekly Overview — tap a day to jump</div>
+  <div class="week-grid">
+    <div class="week-day wd-chest" onclick="jumpToDay('day-mon')"><div class="week-day-name">Mon</div><div class="week-day-focus">Chest + Tri</div></div>
+    <div class="week-day wd-back"  onclick="jumpToDay('day-tue')"><div class="week-day-name">Tue</div><div class="week-day-focus">Back + Bi</div></div>
+    <div class="week-day wd-legs"  onclick="jumpToDay('day-wed')"><div class="week-day-name">Wed</div><div class="week-day-focus">Legs + Core</div></div>
+    <div class="week-day wd-shoulder" onclick="jumpToDay('day-thu')"><div class="week-day-name">Thu</div><div class="week-day-focus">Shoulder + Tri</div></div>
+    <div class="week-day wd-arms"  onclick="jumpToDay('day-fri')"><div class="week-day-name">Fri</div><div class="week-day-focus">Back + Bi</div></div>
+    <div class="week-day wd-full"  onclick="jumpToDay('day-sat')"><div class="week-day-name">Sat</div><div class="week-day-focus">Full Body</div></div>
+    <div class="week-day wd-rest rest"><div class="week-day-name">Sun</div><div class="week-day-focus">REST</div></div>
+  </div>
+
+  <div class="section-label" id="day-mon">Monday</div>
+  <div class="card">
+    <div class="card-header"><div class="card-icon" style="background:rgba(248,113,113,.1)">🫀</div><div><div class="card-title">Chest + Triceps</div><div class="card-sub">Push Day · 45–55 min · Then 20 min treadmill</div></div></div>
+    <div class="muscle-tags" data-day="mon">
+      <span class="muscle-tag tag-chest" onclick="openMuscleMap('chest')">Chest</span>
+      <span class="muscle-tag tag-arms" onclick="openMuscleMap('triceps')">Triceps</span>
+    </div>
+    <ul class="exercise-list">
+      <li class="exercise-item"><div><div class="ex-name">Flat Barbell Bench Press</div><div class="ex-target">Overall chest mass</div></div><div class="ex-sets">4 × 8–10</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Incline Dumbbell Press</div><div class="ex-target">Upper chest</div></div><div class="ex-sets">3 × 10–12</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Cable Flyes / Pec Dec</div><div class="ex-target">Inner chest, stretch</div></div><div class="ex-sets">3 × 12–15</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Tricep Rope Pushdown</div><div class="ex-target">Tricep isolation</div></div><div class="ex-sets">3 × 12–15</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Overhead Tricep Extension</div><div class="ex-target">Long head tricep</div></div><div class="ex-sets">3 × 12</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Plank</div><div class="ex-target">Core stability</div></div><div class="ex-sets">3 × 45s</div></li>
+    </ul>
+  </div>
+
+  <div class="section-label" id="day-tue">Tuesday</div>
+  <div class="card">
+    <div class="card-header"><div class="card-icon" style="background:rgba(96,165,250,.1)">🔙</div><div><div class="card-title">Back + Biceps</div><div class="card-sub">Pull Day · 45–55 min · Then 25 min treadmill</div></div></div>
+    <div class="muscle-tags">
+      <span class="muscle-tag tag-back" onclick="openMuscleMap('back')">Back</span>
+      <span class="muscle-tag tag-arms" onclick="openMuscleMap('biceps')">Biceps</span>
+    </div>
+    <ul class="exercise-list">
+      <li class="exercise-item"><div><div class="ex-name">Lat Pulldown</div><div class="ex-target">Lat width</div></div><div class="ex-sets">4 × 10–12</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Seated Cable Row</div><div class="ex-target">Mid back thickness</div></div><div class="ex-sets">4 × 10–12</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Dumbbell Row (each side)</div><div class="ex-target">Upper back, lats</div></div><div class="ex-sets">3 × 12</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Face Pulls</div><div class="ex-target">Rear delt, rotator cuff</div></div><div class="ex-sets">3 × 15</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Barbell Curl</div><div class="ex-target">Bicep peak</div></div><div class="ex-sets">3 × 10–12</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Hammer Curl</div><div class="ex-target">Brachialis, forearm</div></div><div class="ex-sets">3 × 12</div></li>
+    </ul>
+  </div>
+
+  <div class="section-label" id="day-wed">Wednesday</div>
+  <div class="card">
+    <div class="card-header"><div class="card-icon" style="background:rgba(74,222,128,.1)">🦵</div><div><div class="card-title">Legs + Core</div><div class="card-sub">Leg Day · 50–60 min · Then 20 min treadmill</div></div></div>
+    <div class="muscle-tags">
+      <span class="muscle-tag tag-legs" onclick="openMuscleMap('quads')">Quads</span>
+      <span class="muscle-tag tag-legs" onclick="openMuscleMap('hamstrings')">Hamstrings</span>
+      <span class="muscle-tag tag-core" onclick="openMuscleMap('core')">Core</span>
+    </div>
+    <ul class="exercise-list">
+      <li class="exercise-item"><div><div class="ex-name">Barbell Squat</div><div class="ex-target">Overall leg mass</div></div><div class="ex-sets">4 × 8–10</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Leg Press</div><div class="ex-target">Quads, glutes</div></div><div class="ex-sets">3 × 12–15</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Romanian Deadlift</div><div class="ex-target">Hamstrings</div></div><div class="ex-sets">3 × 10–12</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Leg Curl</div><div class="ex-target">Hamstring isolation</div></div><div class="ex-sets">3 × 12</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Calf Raises</div><div class="ex-target">Calves</div></div><div class="ex-sets">4 × 20</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Hanging Leg Raises</div><div class="ex-target">Lower abs</div></div><div class="ex-sets">3 × 15</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Cable Crunches</div><div class="ex-target">Upper abs</div></div><div class="ex-sets">3 × 15</div></li>
+    </ul>
+  </div>
+
+  <div class="section-label" id="day-thu">Thursday</div>
+  <div class="card">
+    <div class="card-header"><div class="card-icon" style="background:rgba(167,139,250,.1)">🔼</div><div><div class="card-title">Shoulders + Triceps</div><div class="card-sub">Push Day 2 · 45 min · Then 25 min treadmill</div></div></div>
+    <div class="muscle-tags">
+      <span class="muscle-tag tag-shoulder" onclick="openMuscleMap('shoulders')">Shoulders</span>
+      <span class="muscle-tag tag-arms" onclick="openMuscleMap('triceps')">Triceps</span>
+    </div>
+    <ul class="exercise-list">
+      <li class="exercise-item"><div><div class="ex-name">Seated DB Shoulder Press</div><div class="ex-target">Overall shoulder size</div></div><div class="ex-sets">4 × 10–12</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Lateral Raises</div><div class="ex-target">Side delts (width)</div></div><div class="ex-sets">4 × 15</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Front Raise</div><div class="ex-target">Front delts</div></div><div class="ex-sets">3 × 12</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Rear Delt Flyes</div><div class="ex-target">Rear delts</div></div><div class="ex-sets">3 × 15</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Skullcrushers</div><div class="ex-target">Tricep mass</div></div><div class="ex-sets">3 × 12</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Dips (assisted if needed)</div><div class="ex-target">Chest, triceps</div></div><div class="ex-sets">3 × 10</div></li>
+    </ul>
+  </div>
+
+  <div class="section-label" id="day-fri">Friday</div>
+  <div class="card">
+    <div class="card-header"><div class="card-icon" style="background:rgba(251,146,60,.1)">💪</div><div><div class="card-title">Back + Biceps (Heavy)</div><div class="card-sub">Pull Day 2 · 45 min · Then 30 min treadmill</div></div></div>
+    <div class="muscle-tags">
+      <span class="muscle-tag tag-back" onclick="openMuscleMap('back')">Back</span>
+      <span class="muscle-tag tag-arms" onclick="openMuscleMap('biceps')">Biceps</span>
+    </div>
+    <ul class="exercise-list">
+      <li class="exercise-item"><div><div class="ex-name">Deadlift</div><div class="ex-target">Full posterior chain</div></div><div class="ex-sets">4 × 6–8</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Pull-ups / Assisted</div><div class="ex-target">Lat width</div></div><div class="ex-sets">4 × 8–10</div></li>
+      <li class="exercise-item"><div><div class="ex-name">T-Bar Row</div><div class="ex-target">Back thickness</div></div><div class="ex-sets">3 × 10</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Incline DB Curl</div><div class="ex-target">Bicep stretch</div></div><div class="ex-sets">3 × 12</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Concentration Curl</div><div class="ex-target">Bicep peak</div></div><div class="ex-sets">3 × 12</div></li>
+    </ul>
+  </div>
+
+  <div class="section-label" id="day-sat">Saturday</div>
+  <div class="card">
+    <div class="card-header"><div class="card-icon" style="background:rgba(232,255,71,.1)">🔥</div><div><div class="card-title">Full Body + Core</div><div class="card-sub">Metabolic Day · 50 min · Then 30 min treadmill</div></div></div>
+    <div class="muscle-tags">
+      <span class="muscle-tag tag-chest" onclick="openMuscleMap('chest')">Chest</span>
+      <span class="muscle-tag tag-back" onclick="openMuscleMap('back')">Back</span>
+      <span class="muscle-tag tag-legs" onclick="openMuscleMap('quads')">Legs</span>
+      <span class="muscle-tag tag-core" onclick="openMuscleMap('core')">Core</span>
+    </div>
+    <ul class="exercise-list">
+      <li class="exercise-item"><div><div class="ex-name">Push-ups (weighted if easy)</div><div class="ex-target">Chest, triceps</div></div><div class="ex-sets">3 × 15</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Goblet Squat</div><div class="ex-target">Quads, mobility</div></div><div class="ex-sets">3 × 15</div></li>
+      <li class="exercise-item"><div><div class="ex-name">DB Romanian Deadlift</div><div class="ex-target">Hamstrings</div></div><div class="ex-sets">3 × 12</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Seated Row</div><div class="ex-target">Back</div></div><div class="ex-sets">3 × 12</div></li>
+      <li class="exercise-item"><div><div class="ex-name">DB Lateral Raise</div><div class="ex-target">Shoulders</div></div><div class="ex-sets">3 × 15</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Plank + Mountain Climbers</div><div class="ex-target">Core, cardio</div></div><div class="ex-sets">3 × 45s</div></li>
+      <li class="exercise-item"><div><div class="ex-name">Russian Twists</div><div class="ex-target">Obliques</div></div><div class="ex-sets">3 × 20</div></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════ TRACKER ══════════ -->
+<div id="tracker" class="section">
+  <div class="streak-bar" id="streakBar">
+    <div><div class="streak-stat-val fire" id="streakCount">0</div><div class="streak-stat-label">🔥 Streak</div></div>
+    <div><div class="streak-stat-val green" id="totalGym">0</div><div class="streak-stat-label">Sessions</div></div>
+    <div><div class="streak-stat-val" id="attendancePct">0%</div><div class="streak-stat-label">Attendance</div></div>
+    <div><div class="streak-stat-val" id="weeksIn">W1</div><div class="streak-stat-label">Progress</div></div>
+  </div>
+
+  <div class="section-label" id="weekLabel">This Week</div>
+  <div class="checklist-grid" id="weekChecklist"></div>
+
+  <div class="tip-box">Tap a day to log it. <strong>✅ Went</strong> = gym done · <strong>❌ Skip</strong> = missed · <strong style="color:var(--muted)">—</strong> = rest day (Sun)</div>
+
+  <div class="section-label">Weight Log</div>
+  <div class="card" style="padding:14px;">
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <input class="input-field" id="weightInput" type="number" step="0.1" placeholder="Today's weight (kg)" style="flex:1;">
+      <button class="btn-primary" style="width:auto;padding:9px 14px;font-size:13px;letter-spacing:.5px;" onclick="logWeight()">LOG</button>
+    </div>
+    <div id="weightLog" style="font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;max-height:140px;overflow-y:auto;"></div>
+  </div>
+
+  <div class="section-label">Monthly View</div>
+  <div id="monthGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;"></div>
+</div>
+
+<!-- ══════════ CARDIO ══════════ -->
+<div id="cardio" class="section">
+  <div class="section-label">Treadmill Protocol</div>
+  <div class="tip-box"><strong>Key Rule:</strong> Cardio AFTER weights — always. Preserves muscle, maximises fat burn.</div>
+  <div class="cardio-card">
+    <div class="cardio-title">Mon / Wed / Thu — Fat Burn Zone 2</div>
+    <div class="cardio-row"><span>Duration</span><span>20–25 min</span></div>
+    <div class="cardio-row"><span>Warm-up 0–5 min</span><span>5 km/h walk</span></div>
+    <div class="cardio-row"><span>Main 5–20 min</span><span>6–7 km/h brisk walk</span></div>
+    <div class="cardio-row"><span>Incline</span><span>3–5%</span></div>
+    <div class="cardio-row"><span>HR target</span><span>120–135 BPM (Zone 2)</span></div>
+    <div class="cardio-row"><span>Est. burn</span><span>~200–250 kcal</span></div>
+  </div>
+  <div class="cardio-card">
+    <div class="cardio-title">Tue / Fri — HIIT Intervals</div>
+    <div class="cardio-row"><span>Duration</span><span>25–30 min</span></div>
+    <div class="cardio-row"><span>Warm-up</span><span>5 min @ 5 km/h</span></div>
+    <div class="cardio-row"><span>Intervals ×8</span><span>1 min @ 9–10 km/h · 1.5 min @ 6 km/h</span></div>
+    <div class="cardio-row"><span>Cool-down</span><span>5 min @ 5 km/h</span></div>
+    <div class="cardio-row"><span>HR target</span><span>140–165 BPM sprints</span></div>
+    <div class="cardio-row"><span>Est. burn</span><span>~280–330 kcal</span></div>
+  </div>
+  <div class="cardio-card">
+    <div class="cardio-title">Saturday — Long Steady State</div>
+    <div class="cardio-row"><span>Duration</span><span>30 min</span></div>
+    <div class="cardio-row"><span>Pace</span><span>7–8 km/h (conversational)</span></div>
+    <div class="cardio-row"><span>Incline</span><span>1–2%</span></div>
+    <div class="cardio-row"><span>HR target</span><span>130–145 BPM</span></div>
+    <div class="cardio-row"><span>Est. burn</span><span>~300–360 kcal</span></div>
+  </div>
+  <div class="tip-box" style="margin-top:12px"><strong>Every 2 weeks:</strong> +0.5 km/h speed OR +5 min duration. Never plateau.</div>
+</div>
+
+<!-- ══════════ DIET ══════════ -->
+<div id="diet" class="section">
+  <div class="macros-summary">
+    <div class="macros-title">Daily Macro Targets</div>
+    <div class="macro-row"><div class="macro-label">Calories</div><div class="macro-bar-bg"><div class="macro-bar-fill" style="width:100%;background:#e8ff47"></div></div><div class="macro-val" id="mvalCal">~2050 kcal</div></div>
+    <div class="macro-row"><div class="macro-label">Protein</div><div class="macro-bar-bg"><div class="macro-bar-fill" style="width:85%;background:#4ade80"></div></div><div class="macro-val" id="mvalPro">~155g</div></div>
+    <div class="macro-row"><div class="macro-label">Carbs</div><div class="macro-bar-bg"><div class="macro-bar-fill" style="width:68%;background:#60a5fa"></div></div><div class="macro-val" id="mvalCarb">~200g</div></div>
+    <div class="macro-row"><div class="macro-label">Fats</div><div class="macro-bar-bg"><div class="macro-bar-fill" style="width:38%;background:#fb923c"></div></div><div class="macro-val" id="mvalFat">~55g</div></div>
+    <div class="macro-row"><div class="macro-label">Fiber</div><div class="macro-bar-bg"><div class="macro-bar-fill" style="width:63%;background:#a78bfa"></div></div><div class="macro-val" id="mvalFib">~30g</div></div>
+  </div>
+  <div class="tip-box">💡 <strong>Pick ONE per meal</strong>. Mix & match daily. <span style="color:var(--green)">🥗 = zero cooking.</span> Budget: ₹200–250/day total.</div>
+
+  <div class="section-label">🌅 Breakfast (7–8 AM) · ₹60–80</div>
+  <div class="meal-option"><div class="meal-option-header" onclick="toggleMeal(this)"><div><div class="meal-option-name">🥚 Egg Bhurji + 2 Rotis</div><div class="meal-option-sub">Scrambled spiced eggs — any dhaba/canteen</div></div><div class="meal-option-badges"><span class="badge badge-green">32g protein</span><span class="badge badge-yellow">₹60–70</span><div class="meal-expand-icon">▾</div></div></div><div class="meal-option-body"><ul class="meal-items-list"><li class="meal-item-row"><span>4 whole eggs, scrambled with onion, tomato, chilli</span><span class="meal-item-macro">24g pro · 280 kcal</span></li><li class="meal-item-row"><span>2 whole wheat rotis</span><span class="meal-item-macro">8g pro · 160 kcal</span></li><li class="meal-item-row"><span>Black tea / black coffee (no sugar)</span><span class="meal-item-macro">0 kcal</span></li></ul><div class="meal-total">~32g protein · ~440 kcal · ₹60–70</div></div></div>
+
+  <div class="meal-option"><div class="meal-option-header" onclick="toggleMeal(this)"><div><div class="meal-option-name">🫙 Curd + Sprouted Moong + Fruit <span style="color:var(--green);font-size:9px">🥗</span></div><div class="meal-option-sub">Zero cooking — soak moong overnight</div></div><div class="meal-option-badges"><span class="badge badge-green">28g protein</span><span class="badge badge-yellow">₹40–55</span><div class="meal-expand-icon">▾</div></div></div><div class="meal-option-body"><div class="no-cook-tag">🥗 No cooking needed</div><ul class="meal-items-list"><li class="meal-item-row"><span>Low-fat curd (dahi) 250g</span><span class="meal-item-macro">9g pro · 120 kcal</span></li><li class="meal-item-row"><span>Sprouted moong 100g (soaked overnight)</span><span class="meal-item-macro">13g pro · 105 kcal · 6g fiber</span></li><li class="meal-item-row"><span>Banana or apple (1 fruit)</span><span class="meal-item-macro">1g pro · 85 kcal</span></li><li class="meal-item-row"><span>Peanuts 20g (handful)</span><span class="meal-item-macro">5g pro · 115 kcal · healthy fats</span></li></ul><div class="meal-total">~28g protein · ~425 kcal · ₹40–55</div></div></div>
+
+  <div class="meal-option"><div class="meal-option-header" onclick="toggleMeal(this)"><div><div class="meal-option-name">🍞 Peanut Butter Toast + Boiled Eggs</div><div class="meal-option-sub">Canteen staple, zero effort</div></div><div class="meal-option-badges"><span class="badge badge-green">30g protein</span><span class="badge badge-yellow">₹55–70</span><div class="meal-expand-icon">▾</div></div></div><div class="meal-option-body"><ul class="meal-items-list"><li class="meal-item-row"><span>2 slices whole wheat bread + 2 tbsp peanut butter</span><span class="meal-item-macro">14g pro · 340 kcal</span></li><li class="meal-item-row"><span>2 boiled eggs</span><span class="meal-item-macro">12g pro · 140 kcal</span></li><li class="meal-item-row"><span>1 banana</span><span class="meal-item-macro">1g pro · 90 kcal</span></li></ul><div class="meal-total">~27g protein · ~570 kcal · ₹55–70</div></div></div>
+
+  <div class="section-label">☀️ Lunch (1–2 PM) · ₹80–110</div>
+  <div class="meal-option"><div class="meal-option-header" onclick="toggleMeal(this)"><div><div class="meal-option-name">🍗 Chicken + Rice + Dal (mess/canteen)</div><div class="meal-option-sub">Best value, order anywhere</div></div><div class="meal-option-badges"><span class="badge badge-green">58g protein</span><span class="badge badge-yellow">₹90–110</span><div class="meal-expand-icon">▾</div></div></div><div class="meal-option-body"><ul class="meal-items-list"><li class="meal-item-row"><span>Chicken breast/thigh 150g (grilled or curry)</span><span class="meal-item-macro">40g pro · 240 kcal</span></li><li class="meal-item-row"><span>Rice 1 katori (~150g cooked)</span><span class="meal-item-macro">4g pro · 180 kcal</span></li><li class="meal-item-row"><span>Dal 1 katori (any)</span><span class="meal-item-macro">12g pro · 120 kcal</span></li><li class="meal-item-row"><span>Raw cucumber + carrot + tomato 🥗</span><span class="meal-item-macro">2g pro · 35 kcal · 5g fiber</span></li></ul><div class="meal-total">~58g protein · ~575 kcal · ₹90–110</div></div></div>
+
+  <div class="meal-option"><div class="meal-option-header" onclick="toggleMeal(this)"><div><div class="meal-option-name">🥗 Big Raw Salad + Boiled Eggs <span style="color:var(--green);font-size:9px">🥗</span></div><div class="meal-option-sub">Zero cooking — buy boiled eggs anywhere</div></div><div class="meal-option-badges"><span class="badge badge-green">47g protein</span><span class="badge badge-yellow">₹60–80</span><div class="meal-expand-icon">▾</div></div></div><div class="meal-option-body"><div class="no-cook-tag">🥗 Zero cooking</div><ul class="meal-items-list"><li class="meal-item-row"><span>4 boiled eggs</span><span class="meal-item-macro">24g pro · 280 kcal</span></li><li class="meal-item-row"><span>Sprouted moong 80g + boiled chana 60g</span><span class="meal-item-macro">23g pro · 250 kcal · 11g fiber</span></li><li class="meal-item-row"><span>Cucumber (1) + carrot (1) + tomato (1) raw</span><span class="meal-item-macro">3g pro · 55 kcal · 5g fiber</span></li><li class="meal-item-row"><span>Lemon + chaat masala dressing</span><span class="meal-item-macro">flavour · ~5 kcal</span></li></ul><div class="meal-total">~50g protein · ~590 kcal · ₹60–80</div></div></div>
+
+  <div class="meal-option"><div class="meal-option-header" onclick="toggleMeal(this)"><div><div class="meal-option-name">🧀 Paneer Bhurji + 2 Rotis (veg)</div><div class="meal-option-sub">High veg protein</div></div><div class="meal-option-badges"><span class="badge badge-green">46g protein</span><span class="badge badge-yellow">₹80–100</span><div class="meal-expand-icon">▾</div></div></div><div class="meal-option-body"><ul class="meal-items-list"><li class="meal-item-row"><span>Low-fat paneer 200g scrambled</span><span class="meal-item-macro">36g pro · 260 kcal</span></li><li class="meal-item-row"><span>2 whole wheat rotis</span><span class="meal-item-macro">8g pro · 160 kcal</span></li><li class="meal-item-row"><span>Raw cucumber + tomato salad 🥗</span><span class="meal-item-macro">2g pro · 30 kcal</span></li></ul><div class="meal-total">~46g protein · ~450 kcal · ₹80–100</div></div></div>
+
+  <div class="meal-option"><div class="meal-option-header" onclick="toggleMeal(this)"><div><div class="meal-option-name">🫘 Rajma/Chole + Rice</div><div class="meal-option-sub">High fiber + protein veg meal</div></div><div class="meal-option-badges"><span class="badge badge-green">33g protein</span><span class="badge badge-yellow">₹60–80</span><div class="meal-expand-icon">▾</div></div></div><div class="meal-option-body"><ul class="meal-items-list"><li class="meal-item-row"><span>Rajma or chole 1.5 katori cooked</span><span class="meal-item-macro">20g pro · 250 kcal · 10g fiber</span></li><li class="meal-item-row"><span>Rice 1 katori</span><span class="meal-item-macro">4g pro · 180 kcal</span></li><li class="meal-item-row"><span>Curd 150g on side</span><span class="meal-item-macro">5g pro · 70 kcal</span></li><li class="meal-item-row"><span>Raw cucumber + tomato 🥗</span><span class="meal-item-macro">2g pro · 30 kcal</span></li></ul><div class="meal-total">~31g protein · ~530 kcal · ₹60–80 | Add 2 eggs for +12g protein</div></div></div>
+
+  <div class="section-label">🌙 Dinner (7–9 PM, post-gym) · ₹70–100</div>
+  <div class="meal-option"><div class="meal-option-header" onclick="toggleMeal(this)"><div><div class="meal-option-name">🍗 Grilled Chicken + Curd + Sabzi</div><div class="meal-option-sub">Best post-workout dinner</div></div><div class="meal-option-badges"><span class="badge badge-green">62g protein</span><span class="badge badge-yellow">₹90–110</span><div class="meal-expand-icon">▾</div></div></div><div class="meal-option-body"><ul class="meal-items-list"><li class="meal-item-row"><span>Chicken breast 200g (grilled/boiled/curry)</span><span class="meal-item-macro">50g pro · 330 kcal</span></li><li class="meal-item-row"><span>Low-fat curd 150g</span><span class="meal-item-macro">5g pro · 70 kcal</span></li><li class="meal-item-row"><span>Any sabzi (no potato) or raw salad 🥗</span><span class="meal-item-macro">3g pro · 60 kcal · 4g fiber</span></li><li class="meal-item-row"><span>1 roti (optional — skip for lower carbs)</span><span class="meal-item-macro">4g pro · 80 kcal</span></li></ul><div class="meal-total">~62g protein · ~540 kcal · ₹90–110</div></div></div>
+
+  <div class="meal-option"><div class="meal-option-header" onclick="toggleMeal(this)"><div><div class="meal-option-name">🥗 Protein Salad Bowl <span style="color:var(--green);font-size:9px">🥗</span></div><div class="meal-option-sub">Zero cooking — buy boiled eggs, chana anywhere</div></div><div class="meal-option-badges"><span class="badge badge-green">44g protein</span><span class="badge badge-yellow">₹60–80</span><div class="meal-expand-icon">▾</div></div></div><div class="meal-option-body"><div class="no-cook-tag">🥗 Zero cooking</div><ul class="meal-items-list"><li class="meal-item-row"><span>4 boiled eggs</span><span class="meal-item-macro">24g pro · 280 kcal</span></li><li class="meal-item-row"><span>Boiled chana 80g</span><span class="meal-item-macro">13g pro · 170 kcal · 6g fiber</span></li><li class="meal-item-row"><span>Cucumber + carrot + tomato raw</span><span class="meal-item-macro">3g pro · 55 kcal · 5g fiber</span></li><li class="meal-item-row"><span>Curd 100g on side</span><span class="meal-item-macro">4g pro · 50 kcal</span></li><li class="meal-item-row"><span>Lemon + rock salt + chaat masala</span><span class="meal-item-macro">flavour</span></li></ul><div class="meal-total">~44g protein · ~555 kcal · ₹60–80</div></div></div>
+
+  <div class="meal-option"><div class="meal-option-header" onclick="toggleMeal(this)"><div><div class="meal-option-name">🥚 Egg White Omelette + Roti</div><div class="meal-option-sub">Budget-friendly protein hit</div></div><div class="meal-option-badges"><span class="badge badge-green">40g protein</span><span class="badge badge-yellow">₹50–65</span><div class="meal-expand-icon">▾</div></div></div><div class="meal-option-body"><ul class="meal-items-list"><li class="meal-item-row"><span>5 egg whites + 2 whole eggs (omelette/scramble)</span><span class="meal-item-macro">30g pro · 220 kcal</span></li><li class="meal-item-row"><span>2 rotis</span><span class="meal-item-macro">8g pro · 160 kcal</span></li><li class="meal-item-row"><span>Raw cucumber + carrot 🥗</span><span class="meal-item-macro">2g pro · 35 kcal · 3g fiber</span></li></ul><div class="meal-total">~40g protein · ~415 kcal · ₹50–65</div></div></div>
+
+  <div class="meal-option"><div class="meal-option-header" onclick="toggleMeal(this)"><div><div class="meal-option-name">🧀 Paneer + Dal + 1 Roti (veg)</div><div class="meal-option-sub">Complete veg dinner</div></div><div class="meal-option-badges"><span class="badge badge-green">48g protein</span><span class="badge badge-yellow">₹75–90</span><div class="meal-expand-icon">▾</div></div></div><div class="meal-option-body"><ul class="meal-items-list"><li class="meal-item-row"><span>Paneer 150g (curry or tikka or raw)</span><span class="meal-item-macro">27g pro · 200 kcal</span></li><li class="meal-item-row"><span>Dal 1 katori</span><span class="meal-item-macro">12g pro · 120 kcal</span></li><li class="meal-item-row"><span>1 whole wheat roti</span><span class="meal-item-macro">4g pro · 80 kcal</span></li><li class="meal-item-row"><span>Curd 100g + raw salad 🥗</span><span class="meal-item-macro">5g pro · 65 kcal</span></li></ul><div class="meal-total">~48g protein · ~465 kcal · ₹75–90</div></div></div>
+
+  <div class="tip-box" style="margin-top:14px"><strong>Before bed:</strong> 200g curd + 20g peanuts = ~14g protein, slow-digesting casein. Great for overnight muscle recovery. ₹20–25.</div>
+  <div class="tip-box"><strong>Free snacks anytime 🥗:</strong> Raw cucumber, carrot, tomato — unlimited. Fill you up, almost zero calories, excellent fiber. Keep them washed and ready.</div>
+</div>
+
+<!-- ══════════ TIPS ══════════ -->
+<div id="tips" class="section">
+  <div class="section-label">🎯 Body Fat Goal</div>
+  <div class="card" style="border-color:rgba(232,255,71,.3)">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--accent);letter-spacing:1px;margin-bottom:8px;">Target: 10–15% Body Fat</div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.8;">At 10–15% body fat (athletic range) you'll have visible abs, clear muscle definition, and a lean physique. For a 23-year-old male at 6ft, this puts you around <strong style="color:var(--text)">72–76 kg</strong> depending on muscle mass. BMI alone isn't the best metric for someone training — body fat % is more meaningful. Aim to track both.</div>
+    <div style="margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;">
+      <div style="background:rgba(255,255,255,.04);border-radius:6px;padding:8px;"><div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:#60a5fa">6–9%</div><div style="font-size:8px;color:var(--muted);font-family:'Space Mono',monospace">Shredded</div></div>
+      <div style="background:rgba(232,255,71,.08);border:1px solid rgba(232,255,71,.2);border-radius:6px;padding:8px;"><div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--accent)">10–15%</div><div style="font-size:8px;color:var(--accent);font-family:'Space Mono',monospace">YOUR GOAL</div></div>
+      <div style="background:rgba(255,255,255,.04);border-radius:6px;padding:8px;"><div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:#4ade80">15–20%</div><div style="font-size:8px;color:var(--muted);font-family:'Space Mono',monospace">Fit</div></div>
+      <div style="background:rgba(255,255,255,.04);border-radius:6px;padding:8px;"><div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:#fb923c">20–25%</div><div style="font-size:8px;color:var(--muted);font-family:'Space Mono',monospace">Average</div></div>
+    </div>
+  </div>
+
+  <div class="section-label" id="tipsLabel">3-Month Roadmap</div>
+  <div class="timeline" id="tipsTimeline">
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-month">Month 1 — Build the Habit</div><div class="timeline-desc">Focus on learning movements correctly. No ego-lifting. Aim 0.5–1 kg/week loss. Water weight drops fast early. Don't celebrate too soon.</div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-month">Month 2 — Dial It In</div><div class="timeline-desc">Progressive overload begins paying off. Add 5 min cardio on interval days. Belly fat visibly reducing. Target ~80–81 kg.</div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-month">Month 3 — Final Push</div><div class="timeline-desc">Fewer carbs on rest day. Saturday cardio up to 35 min. Hit goal weight. Muscle definition prominent — abs visible in good lighting.</div></div>
+  </div>
+
+  <div class="section-label">Golden Rules</div>
+  <div class="tip-box"><strong>🛌 Sleep 7–8 hours.</strong> HGH releases during sleep. Skipping it stalls fat loss and tanks muscle recovery hard.</div>
+  <div class="tip-box"><strong>⚖️ Weigh once a week.</strong> Morning, after toilet. Don't panic at daily fluctuations — water, sodium, food weight all vary ±2 kg normally.</div>
+  <div class="tip-box"><strong>🍕 One cheat meal/week, not a cheat day.</strong> Keeps you sane without blowing the week's deficit.</div>
+  <div class="tip-box"><strong>🔥 Can't spot-reduce belly fat.</strong> Fat loss is systemic — belly clears last. Stay consistent, it WILL go. Usually visible at 15% body fat.</div>
+  <div class="tip-box"><strong>📈 Progressive overload every week.</strong> +1 rep or +2.5 kg on any exercise = you're growing. This is the whole game.</div>
+  <div class="tip-box"><strong>💊 Creatine 5g/day</strong> — cheapest, most proven supplement (~₹500/month). Helps retain muscle on a cut. Start now.</div>
+
+  <div class="section-label">📡 Google Fit Integration</div>
+  <div class="wearable-card">
+    <div class="wearable-title">Google Fit — What Works Now</div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:10px;">Google Fit has an <strong style="color:var(--blue)">open REST API</strong> with OAuth 2.0. Here's the roadmap:</p>
+    <div class="cardio-row" style="border-color:rgba(96,165,250,.1)"><span style="font-size:11px">✅ Steps synced from Boult → Da Fit → Google Fit</span><span style="font-size:10px;color:var(--blue)">Enable in Da Fit settings</span></div>
+    <div class="cardio-row" style="border-color:rgba(96,165,250,.1)"><span style="font-size:11px">✅ Heart rate data</span><span style="font-size:10px;color:var(--blue)">Via Google Fit app</span></div>
+    <div class="cardio-row" style="border-color:rgba(96,165,250,.1)"><span style="font-size:11px">✅ Calorie burn estimates</span><span style="font-size:10px;color:var(--blue)">Syncs automatically</span></div>
+    <div class="cardio-row" style="border-color:rgba(96,165,250,.1);border-bottom:none"><span style="font-size:11px">🔜 Pull into this app via OAuth</span><span style="font-size:10px;color:#fb923c">Settings → Integrations (soon)</span></div>
+    <p style="font-size:10px;color:var(--muted);margin-top:10px;">Step 1: Open Da Fit app → Settings → Connect Google Fit. Your Boult data will start flowing to Google Fit immediately.</p>
+  </div>
+</div>
+
+<!-- ══ SETTINGS PANEL (left slide) ══ -->
+<div class="panel-overlay" id="panelOverlay" onclick="closeAllPanels()"></div>
+
+<div class="side-panel side-panel-left" id="settingsPanel">
+  <div class="panel-header">
+    <div class="panel-title">⚙️ Settings</div>
+    <button class="panel-close" onclick="closeAllPanels()">✕</button>
+  </div>
+  <div class="panel-body">
+    <div class="panel-section-title">App Integrations</div>
+    <div class="integration-card"><div class="integration-icon" style="background:rgba(74,222,128,.1)">🏃</div><div><div class="integration-name">Google Fit</div><div class="integration-status">Connect to sync steps, HR, calories</div></div><span class="integration-badge badge-coming">Coming Soon</span></div>
+    <div class="integration-card"><div class="integration-icon" style="background:rgba(96,165,250,.1)">🎵</div><div><div class="integration-name">Spotify</div><div class="integration-status">Workout playlist control</div></div><span class="integration-badge badge-coming">Coming Soon</span></div>
+    <div class="integration-card"><div class="integration-icon" style="background:rgba(251,146,60,.1)">⌚</div><div><div class="integration-name">Boult Watch</div><div class="integration-status">Via Da Fit → Google Fit sync</div></div><span class="integration-badge badge-coming">Via Google Fit</span></div>
+    <div class="integration-card"><div class="integration-icon" style="background:rgba(167,139,250,.1)">🔔</div><div><div class="integration-name">Reminders</div><div class="integration-status">Gym time & meal alerts</div></div><span class="integration-badge badge-coming">Coming Soon</span></div>
+
+    <div class="panel-section-title">App Info</div>
+    <div style="font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;line-height:2;">
+      <div>Version: 1.0.0</div>
+      <div>Mode: PWA (installable)</div>
+      <div>Data: stored locally on device</div>
+    </div>
+    <button class="btn-outline" style="margin-top:12px;" onclick="clearAllData()">🗑 Clear All Data</button>
+    <div class="panel-section-title" style="margin-top:16px;">Install as App</div>
+    <div class="tip-box">Open this file in Chrome → tap the <strong>⋮ menu → "Add to Home Screen"</strong> → works like a native Android app with offline support.</div>
+  </div>
+</div>
+
+<!-- ══ PROFILE PANEL (right slide) ══ -->
+<div class="side-panel" id="profilePanel">
+  <div class="panel-header">
+    <div class="panel-title">👤 Profile</div>
+    <button class="panel-close" onclick="closeAllPanels()">✕</button>
+  </div>
+  <div class="panel-body">
+
+    <div id="bmiDisplay" style="display:none;">
+      <div class="bmi-card bmi-overweight" id="bmiCard">
+        <div class="bmi-number" id="bmiNum">27.4</div>
+        <div class="bmi-label" id="bmiLbl">Overweight</div>
+        <div class="bmi-target-note" id="bmiTargetNote">Goal BMI: ~22.4 (at 75 kg)</div>
+        <div class="bmi-scale">
+          <div class="bmi-scale-seg" style="background:#60a5fa;opacity:.5"></div>
+          <div class="bmi-scale-seg" style="background:#4ade80;opacity:.7"></div>
+          <div class="bmi-scale-seg" style="background:#fb923c;opacity:.7"></div>
+          <div class="bmi-scale-seg" style="background:#f87171;opacity:.7"></div>
+        </div>
+        <div class="bmi-marker-row"><span>&lt;18.5</span><span>18.5–25</span><span>25–30</span><span>30+</span></div>
+      </div>
+      <div class="calc-grid" id="calcGrid"></div>
+    </div>
+
+    <div class="panel-section-title">Body Details</div>
+    <div class="input-row">
+      <div class="input-group"><label class="input-label">Current Weight (kg)</label><input class="input-field" id="sWeight" type="number" placeholder="86"></div>
+      <div class="input-group"><label class="input-label">Goal Weight (kg)</label><input class="input-field" id="sGoal" type="number" placeholder="75"></div>
+    </div>
+    <div class="input-row">
+      <div class="input-group"><label class="input-label">Height (cm)</label><input class="input-field" id="sHeight" type="number" placeholder="183"></div>
+      <div class="input-group"><label class="input-label">Age</label><input class="input-field" id="sAge" type="number" placeholder="23"></div>
+    </div>
+    <div class="input-group"><label class="input-label">Gender</label>
+      <select class="input-field" id="sGender"><option value="male">Male</option><option value="female">Female</option></select>
+    </div>
+
+    <div class="panel-section-title">Training Days Per Week</div>
+    <div style="font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:8px;">Select how many days you train (1–7)</div>
+    <div class="days-selector" id="daysSelector">
+      <div class="day-btn" onclick="toggleDay(this,1)"><span class="day-btn-name">Mon</span><span class="day-btn-num">1</span></div>
+      <div class="day-btn active" onclick="toggleDay(this,2)"><span class="day-btn-name">Tue</span><span class="day-btn-num">2</span></div>
+      <div class="day-btn active" onclick="toggleDay(this,3)"><span class="day-btn-name">Wed</span><span class="day-btn-num">3</span></div>
+      <div class="day-btn active" onclick="toggleDay(this,4)"><span class="day-btn-name">Thu</span><span class="day-btn-num">4</span></div>
+      <div class="day-btn active" onclick="toggleDay(this,5)"><span class="day-btn-name">Fri</span><span class="day-btn-num">5</span></div>
+      <div class="day-btn active" onclick="toggleDay(this,6)"><span class="day-btn-name">Sat</span><span class="day-btn-num">6</span></div>
+      <div class="day-btn" onclick="toggleDay(this,7)"><span class="day-btn-name">Sun</span><span class="day-btn-num">7</span></div>
+    </div>
+    <div style="font-size:10px;color:var(--accent);font-family:'Space Mono',monospace;margin-bottom:12px;" id="daysCount">6 days selected (Mon–Sat)</div>
+
+    <div class="panel-section-title">Plan Duration</div>
+    <div class="input-group">
+      <select class="input-field" id="sDuration">
+        <option value="3">3 Months</option>
+        <option value="4">4 Months</option>
+        <option value="5">5 Months</option>
+        <option value="6">6 Months</option>
+        <option value="9">9 Months</option>
+        <option value="12">12 Months</option>
+      </select>
+    </div>
+
+    <div class="panel-section-title">Contact Info <span style="color:var(--muted);font-size:8px">(optional)</span></div>
+    <div class="input-group"><label class="input-label">Name</label><input class="input-field" id="sName" type="text" placeholder="Your name"></div>
+    <div class="input-group"><label class="input-label">Email</label><input class="input-field" id="sEmail" type="email" placeholder="your@email.com"></div>
+
+    <button class="btn-primary" onclick="calculateAndApply()">CALCULATE & SAVE PLAN</button>
+    <div style="font-size:9px;color:var(--muted);text-align:center;margin-top:8px;font-family:'Space Mono',monospace;">All data saved locally on your device</div>
+  </div>
+</div>
+
+<!-- ══ MUSCLE MAP MODAL ══ -->
+<div class="muscle-modal" id="muscleModal" onclick="closeMuscleModal(event)">
+  <div class="muscle-modal-box">
+    <div class="muscle-modal-header">
+      <div class="muscle-modal-title" id="muscleTitle">Chest</div>
+      <button class="modal-close" onclick="closeMuscleModalDirect()">✕</button>
+    </div>
+    <div class="muscle-modal-body">
+      <div class="muscle-svg-wrap" id="muscleSvgWrap"></div>
+      <div class="muscle-info" id="muscleInfo"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GIF MODAL ══ -->
+<div class="gif-modal" id="gifModal" onclick="closeGifOverlay(event)">
+  <div class="gif-modal-box">
+    <div class="gif-modal-header">
+      <div class="gif-modal-title" id="modalTitle">Exercise</div>
+      <button class="modal-close" onclick="closeGifModal()">✕</button>
+    </div>
+    <div class="gif-modal-body">
+      <div class="gif-modal-target" id="modalTarget"></div>
+      <div class="gif-container" id="gifContainer"><div class="gif-loading"><div class="gif-spinner"></div><span>Loading...</span></div></div>
+      <div class="gif-modal-tip" id="modalTip"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const exercises = {
+  "Flat Barbell Bench Press":{wger:192,tip:"Grip slightly wider than shoulders. Lower bar to mid-chest, drive up explosively. Feet flat, slight arch in back.",target:"Chest · Triceps · Front Delts"},
+  "Incline Dumbbell Press":{wger:120,tip:"Set bench 30–45°. Press dumbbells up and slightly inward. Slow lowering to 90° elbow angle.",target:"Upper Chest · Front Delts"},
+  "Cable Flyes / Pec Dec":{wger:115,tip:"Slight elbow bend throughout. Squeeze chest at peak. Don't let weight pull arms behind body.",target:"Inner Chest · Pec Stretch"},
+  "Tricep Rope Pushdown":{wger:71,tip:"Elbows pinned to sides. Pull rope down, flare hands outward at bottom. Full extension every rep.",target:"Triceps · Lateral Head"},
+  "Overhead Tricep Extension":{wger:72,tip:"Upper arms close to ears. Only forearms move. Hits long head of triceps — biggest head.",target:"Triceps · Long Head"},
+  "Plank":{wger:356,tip:"Forearms down, straight line head to heels. Squeeze glutes and core. Hips don't sag or pike.",target:"Core · Transverse Abdominis"},
+  "Lat Pulldown":{wger:159,tip:"Wider than shoulder grip, lean back slightly. Pull to upper chest, squeeze lats at bottom.",target:"Lats · Biceps · Rear Delts"},
+  "Seated Cable Row":{wger:61,tip:"Sit tall, pull to lower chest/stomach. Squeeze shoulder blades. Don't round your back.",target:"Mid Back · Rhomboids · Biceps"},
+  "Dumbbell Row (each side)":{wger:119,tip:"Knee and hand on bench. Pull to hip, elbow close to body. Think: starting a lawnmower.",target:"Lats · Upper Back · Biceps"},
+  "Face Pulls":{wger:313,tip:"Cable at face height. Pull to ears, elbows flared. Protects rotator cuff — never skip this.",target:"Rear Delts · Rotator Cuff · Traps"},
+  "Barbell Curl":{wger:111,tip:"Elbows stay at sides. Squeeze at top. 2-second controlled lowering. No swinging.",target:"Biceps · Brachialis"},
+  "Hammer Curl":{wger:112,tip:"Neutral grip, alternate arms. Builds brachialis which pushes bicep peak upward.",target:"Brachialis · Forearm · Biceps"},
+  "Barbell Squat":{wger:176,tip:"Bar on traps, feet shoulder-width. Squat to parallel. Drive knees out, chest up. King of all exercises.",target:"Quads · Glutes · Hamstrings · Core"},
+  "Leg Press":{wger:154,tip:"Feet shoulder-width on platform. Lower to 90° knees. Never lock knees at top. Back stays on seat.",target:"Quads · Glutes · Hamstrings"},
+  "Romanian Deadlift":{wger:174,tip:"Soft knee bend, hinge hips back. Bar close to legs. Feel the hamstring stretch. Don't round lower back.",target:"Hamstrings · Glutes · Lower Back"},
+  "Leg Curl":{wger:155,tip:"Curl heels to glutes, pause at top. Lower slowly. Pure hamstring isolation.",target:"Hamstrings"},
+  "Calf Raises":{wger:402,tip:"Full ROM — all the way up and all the way down. Slow and controlled. Calves love volume.",target:"Gastrocnemius · Soleus"},
+  "Hanging Leg Raises":{wger:367,tip:"Hang from bar, raise legs to 90°. Core tight, avoid swinging. Best lower ab exercise.",target:"Lower Abs · Hip Flexors"},
+  "Cable Crunches":{wger:298,tip:"Kneel below cable, rope at head. Crunch elbows to knees. Abs do the work, not hips.",target:"Upper Abs · Rectus Abdominis"},
+  "Seated DB Shoulder Press":{wger:165,tip:"Dumbbells at ear level, press straight up. Don't flare elbows too wide. Full extension at top.",target:"All 3 Deltoid Heads · Triceps"},
+  "Lateral Raises":{wger:126,tip:"Slight elbow bend, raise to shoulder height. Lead with elbows. Builds width significantly.",target:"Lateral Deltoid"},
+  "Front Raise":{wger:178,tip:"Raise arms to eye level in front. Slight elbow bend. Alternate or together.",target:"Anterior Deltoid"},
+  "Rear Delt Flyes":{wger:313,tip:"Bent over or incline bench. Raise dumbbells out with slight elbow bend. Squeeze at top.",target:"Posterior Deltoid · Rhomboids"},
+  "Skullcrushers":{wger:73,tip:"Bar above chest, lower to forehead bending only at elbows. Upper arms stay vertical.",target:"Triceps · All Heads"},
+  "Dips (assisted if needed)":{wger:37,tip:"Lean forward for chest, upright for triceps. Lower to 90° elbows. Use assisted machine if needed.",target:"Chest · Triceps · Front Delts"},
+  "Deadlift":{wger:173,tip:"Feet hip-width, bar over mid-foot. Drive floor away, bar close to body. Hip hinge at top — not a squat.",target:"Full Posterior Chain · Traps · Core"},
+  "Pull-ups / Assisted":{wger:31,tip:"Overhand grip, slightly wider than shoulders. Pull until chin clears bar. Use assisted machine until 8+ reps.",target:"Lats · Biceps · Rear Delts"},
+  "T-Bar Row":{wger:211,tip:"Chest on pad, pull handle to chest. Squeeze blades at top. Great for back thickness.",target:"Mid Back · Lats · Biceps"},
+  "Incline DB Curl":{wger:114,tip:"Sit on incline bench, arms hang behind body. Curl up — stretched position hits long head hard.",target:"Biceps · Long Head"},
+  "Concentration Curl":{wger:113,tip:"Elbow on inner thigh. Curl slowly, hard squeeze at top. Best exercise for bicep peak.",target:"Bicep Peak"},
+  "Push-ups (weighted if easy)":{wger:22,tip:"Slightly wider than shoulders. Body in plank. Add weight plate on back when bodyweight is easy.",target:"Chest · Triceps · Core"},
+  "Goblet Squat":{wger:129,tip:"Hold dumbbell at chest, squat deep between knees. Great for mobility and quad activation.",target:"Quads · Glutes · Core"},
+  "DB Romanian Deadlift":{wger:175,tip:"Same as barbell RDL but dumbbells outside legs. Easier on grip. Full hamstring stretch.",target:"Hamstrings · Glutes"},
+  "Seated Row":{wger:61,tip:"Pull to stomach, elbows close to body. Squeeze shoulder blades fully at contraction.",target:"Mid Back · Lats · Biceps"},
+  "DB Lateral Raise":{wger:126,tip:"Raise to shoulder height, lead with elbows. Light strict form beats heavy sloppy.",target:"Lateral Deltoid"},
+  "Plank + Mountain Climbers":{wger:356,tip:"Hold plank 20s then 20 mountain climbers. Burns core and spikes heart rate.",target:"Core · Hip Flexors · Cardio"},
+  "Russian Twists":{wger:346,tip:"Feet off ground, lean back 45°, rotate side to side. Add dumbbell for more resistance.",target:"Obliques · Rectus Abdominis"}
+};
+
+const muscleData = {
+  chest:{title:"Chest (Pectorals)",color:"#f87171",info:"<strong>Pectoralis Major</strong> — largest chest muscle. Responsible for pushing movements. Upper chest (clavicular head) is hit by incline pressing. Lower/mid chest (sternal head) by flat pressing. Inner chest is stimulated by fly movements.",
+  svg:`<svg viewBox="0 0 120 140" width="120" height="140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="70" rx="50" ry="65" fill="#1a1a1a" stroke="#333" stroke-width="1"/><ellipse cx="42" cy="68" rx="22" ry="26" fill="#f87171" opacity="0.85"/><ellipse cx="78" cy="68" rx="22" ry="26" fill="#f87171" opacity="0.85"/><text x="60" y="130" text-anchor="middle" fill="#666" font-size="8" font-family="monospace">FRONT VIEW</text></svg>`},
+  triceps:{title:"Triceps Brachii",color:"#fb923c",info:"<strong>3 heads: Long, Lateral, Medial.</strong> Makes up ~60% of upper arm size. Long head (inner) = overhead extensions. Lateral head (outer) = pushdowns. Medial head = activated by all tricep work. Prioritise triceps if you want big arms.",
+  svg:`<svg viewBox="0 0 120 140" width="120" height="140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="70" rx="50" ry="65" fill="#1a1a1a" stroke="#333" stroke-width="1"/><ellipse cx="45" cy="75" rx="14" ry="35" fill="#fb923c" opacity="0.85"/><ellipse cx="75" cy="75" rx="14" ry="35" fill="#fb923c" opacity="0.85"/><text x="60" y="130" text-anchor="middle" fill="#666" font-size="8" font-family="monospace">BACK VIEW</text></svg>`},
+  biceps:{title:"Biceps Brachii",color:"#fb923c",info:"<strong>2 heads: Long (outer peak) and Short (inner thickness).</strong> Long head = hammer curls, incline curls. Short head = preacher curls. Brachialis sits underneath and pushes peak up — train with hammer curls.",
+  svg:`<svg viewBox="0 0 120 140" width="120" height="140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="70" rx="50" ry="65" fill="#1a1a1a" stroke="#333" stroke-width="1"/><ellipse cx="45" cy="65" rx="13" ry="30" fill="#fb923c" opacity="0.85"/><ellipse cx="75" cy="65" rx="13" ry="30" fill="#fb923c" opacity="0.85"/><text x="60" y="130" text-anchor="middle" fill="#666" font-size="8" font-family="monospace">FRONT VIEW</text></svg>`},
+  back:{title:"Back (Lats, Traps, Rhomboids)",color:"#60a5fa",info:"<strong>Latissimus Dorsi</strong> — V-taper muscle. Hit by pulldowns and rows. <strong>Trapezius</strong> — upper/mid back thickness, face pulls. <strong>Rhomboids</strong> — squeeze shoulder blades, rows. <strong>Erector Spinae</strong> — lower back, deadlifts.",
+  svg:`<svg viewBox="0 0 120 140" width="120" height="140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="70" rx="50" ry="65" fill="#1a1a1a" stroke="#333" stroke-width="1"/><polygon points="60,20 90,50 80,100 60,110 40,100 30,50" fill="#60a5fa" opacity="0.7"/><ellipse cx="60" cy="30" rx="18" ry="12" fill="#60a5fa" opacity="0.9"/><text x="60" y="130" text-anchor="middle" fill="#666" font-size="8" font-family="monospace">BACK VIEW</text></svg>`},
+  shoulders:{title:"Deltoids (Shoulders)",color:"#a78bfa",info:"<strong>3 heads: Anterior (front), Lateral (side), Posterior (rear).</strong> Lateral head builds width — lateral raises. Anterior = pressing. Posterior = face pulls, rear flyes — most undertrained. All 3 heads needed for complete shoulder development.",
+  svg:`<svg viewBox="0 0 120 140" width="120" height="140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="70" rx="50" ry="65" fill="#1a1a1a" stroke="#333" stroke-width="1"/><ellipse cx="22" cy="55" rx="16" ry="20" fill="#a78bfa" opacity="0.9"/><ellipse cx="98" cy="55" rx="16" ry="20" fill="#a78bfa" opacity="0.9"/><text x="60" y="130" text-anchor="middle" fill="#666" font-size="8" font-family="monospace">FRONT VIEW</text></svg>`},
+  quads:{title:"Quadriceps",color:"#4ade80",info:"<strong>4 heads: Rectus Femoris, Vastus Lateralis, Vastus Medialis (teardrop), Vastus Intermedius.</strong> Front of thigh. Hit by squats, leg press, leg extensions. Vastus medialis (inner) is key for knee stability — go deep on squats.",
+  svg:`<svg viewBox="0 0 120 140" width="120" height="140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="70" rx="50" ry="65" fill="#1a1a1a" stroke="#333" stroke-width="1"/><ellipse cx="43" cy="80" rx="16" ry="40" fill="#4ade80" opacity="0.8"/><ellipse cx="77" cy="80" rx="16" ry="40" fill="#4ade80" opacity="0.8"/><text x="60" y="130" text-anchor="middle" fill="#666" font-size="8" font-family="monospace">FRONT VIEW</text></svg>`},
+  hamstrings:{title:"Hamstrings",color:"#4ade80",info:"<strong>3 muscles: Biceps Femoris, Semimembranosus, Semitendinosus.</strong> Back of thigh. Hit by Romanian deadlifts, leg curls, good mornings. Extremely injury-prone when undertrained vs quads. Equal quad:hamstring strength = healthy knees.",
+  svg:`<svg viewBox="0 0 120 140" width="120" height="140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="70" rx="50" ry="65" fill="#1a1a1a" stroke="#333" stroke-width="1"/><ellipse cx="43" cy="75" rx="15" ry="38" fill="#4ade80" opacity="0.8"/><ellipse cx="77" cy="75" rx="15" ry="38" fill="#4ade80" opacity="0.8"/><text x="60" y="130" text-anchor="middle" fill="#666" font-size="8" font-family="monospace">BACK VIEW</text></svg>`},
+  core:{title:"Core (Abs + Obliques)",color:"#e8ff47",info:"<strong>Rectus Abdominis</strong> — the '6 pack' muscle, runs vertically. <strong>Obliques</strong> — sides, rotation. <strong>Transverse Abdominis</strong> — deep core, acts like a natural belt, stabilises spine. Core training = planks, leg raises, cable crunches, twists.",
+  svg:`<svg viewBox="0 0 120 140" width="120" height="140" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="70" rx="50" ry="65" fill="#1a1a1a" stroke="#333" stroke-width="1"/><rect x="48" y="38" width="10" height="70" rx="5" fill="#e8ff47" opacity="0.8"/><rect x="62" y="38" width="10" height="70" rx="5" fill="#e8ff47" opacity="0.8"/><ellipse cx="35" cy="70" rx="10" ry="30" fill="#e8ff47" opacity="0.4"/><ellipse cx="85" cy="70" rx="10" ry="30" fill="#e8ff47" opacity="0.4"/><text x="60" y="130" text-anchor="middle" fill="#666" font-size="8" font-family="monospace">FRONT VIEW</text></svg>`}
+};
+
+// ═══════════════════════════════════════
+// PANELS
+// ═══════════════════════════════════════
+function openPanel(which){
+  document.getElementById('panelOverlay').classList.add('open');
+  if(which==='settings') document.getElementById('settingsPanel').classList.add('open');
+  else document.getElementById('profilePanel').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeAllPanels(){
+  document.getElementById('panelOverlay').classList.remove('open');
+  document.getElementById('settingsPanel').classList.remove('open');
+  document.getElementById('profilePanel').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+// ═══════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════
+function showTab(name,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function jumpToDay(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('split').classList.add('active');
+  document.querySelector('.tab').classList.add('active');
+  setTimeout(()=>{
+    const el=document.getElementById(id);
+    if(el){window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'});el.style.color='var(--accent)';setTimeout(()=>el.style.color='',1500);}
+  },80);
+}
+
+// ═══════════════════════════════════════
+// DIET
+// ═══════════════════════════════════════
+function toggleMeal(header){header.parentElement.classList.toggle('open');}
+
+// ═══════════════════════════════════════
+// MUSCLE MAP
+// ═══════════════════════════════════════
+function openMuscleMap(muscle){
+  const d=muscleData[muscle];if(!d)return;
+  document.getElementById('muscleTitle').textContent=d.title;
+  document.getElementById('muscleSvgWrap').innerHTML=d.svg;
+  document.getElementById('muscleInfo').innerHTML=d.info;
+  document.getElementById('muscleModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeMuscleModal(e){if(e.target===document.getElementById('muscleModal'))closeMuscleModalDirect();}
+function closeMuscleModalDirect(){document.getElementById('muscleModal').classList.remove('open');document.body.style.overflow='';}
+
+// ═══════════════════════════════════════
+// GIF MODAL
+// ═══════════════════════════════════════
+async function openExerciseModal(name,target){
+  const modal=document.getElementById('gifModal');
+  const container=document.getElementById('gifContainer');
+  document.getElementById('modalTitle').textContent=name;
+  document.getElementById('modalTarget').textContent='🎯 '+(exercises[name]?.target||target||'');
+  const tip=exercises[name]?.tip||'';
+  document.getElementById('modalTip').innerHTML=tip?`<strong>Form tip:</strong> ${tip}`:'';
+  modal.classList.add('open');document.body.style.overflow='hidden';
+  container.innerHTML='<div class="gif-loading"><div class="gif-spinner"></div><span>Loading demo...</span></div>';
+  let imgUrl=null;
+  const wgerId=exercises[name]?.wger;
+  if(wgerId){try{const res=await fetch(`https://wger.de/api/v2/exerciseinfo/${wgerId}/?format=json`);const data=await res.json();if(data.images&&data.images.length>0)imgUrl=data.images[0].image;}catch(e){}}
+  if(imgUrl){container.innerHTML=`<img src="${imgUrl}" alt="${name}" onerror="showGifFallback(this.parentElement,'${encodeURIComponent(name)}')">`;}
+  else showGifFallback(container,name);
+}
+function showGifFallback(el,name){
+  const dec=decodeURIComponent(name);
+  el.innerHTML=`<div class="gif-error">💪<br><strong style="color:var(--text)">${dec}</strong><br><br><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(dec+' exercise tutorial')}" target="_blank">▶ YouTube</a><a href="https://www.google.com/search?q=${encodeURIComponent(dec+' how to exercise')}&tbm=isch" target="_blank">🖼 Images</a></div>`;
+}
+function closeGifModal(){document.getElementById('gifModal').classList.remove('open');document.body.style.overflow='';}
+function closeGifOverlay(e){if(e.target===document.getElementById('gifModal'))closeGifModal();}
+
+// ═══════════════════════════════════════
+// DAYS SELECTOR
+// ═══════════════════════════════════════
+let selectedDays=new Set([2,3,4,5,6]);
+function toggleDay(btn,day){
+  btn.classList.toggle('active');
+  if(btn.classList.contains('active'))selectedDays.add(day);
+  else selectedDays.delete(day);
+  const n=selectedDays.size;
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const sel=[...selectedDays].map(d=>days[d-1]).join(', ');
+  document.getElementById('daysCount').textContent=`${n} day${n!==1?'s':''} selected (${sel})`;
+  save('daysCount',n);
+}
+
+// ═══════════════════════════════════════
+// TRACKER
+// ═══════════════════════════════════════
+function getWeekDates(){
+  const today=new Date();
+  const dow=today.getDay();
+  const monday=new Date(today);
+  monday.setDate(today.getDate()-(dow===0?6:dow-1));
+  return Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d;});
+}
+
+function dateKey(d){return d.toISOString().split('T')[0];}
+
+function renderWeekChecklist(){
+  const dates=getWeekDates();
+  const grid=document.getElementById('weekChecklist');
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const gymDays=new Set([1,2,3,4,5,6]); // Mon-Sat indices
+  grid.innerHTML='';
+  const attendance=load('attendance')||{};
+
+  dates.forEach((d,i)=>{
+    const key=dateKey(d);
+    const isRest=i===6;
+    const status=attendance[key];
+    const div=document.createElement('div');
+    div.className='checklist-day'+(isRest?' rest-day':'')+(status==='went'?' went':'')+(status==='skipped'?' skipped':'');
+    div.innerHTML=`<div class="cd-date">${days[i]}<br>${d.getDate()}</div><div class="cd-icon">${isRest?'😴':status==='went'?'✅':status==='skipped'?'❌':'⬜'}</div><div class="cd-label">${isRest?'Rest':status==='went'?'Done':status==='skipped'?'Skipped':'Tap'}</div>`;
+    if(!isRest){
+      div.onclick=()=>cycleDay(key);
+    }
+    grid.appendChild(div);
+  });
+  updateStreaks();
+  renderMonthGrid();
+}
+
+function cycleDay(key){
+  const attendance=load('attendance')||{};
+  const cur=attendance[key];
+  if(!cur)attendance[key]='went';
+  else if(cur==='went')attendance[key]='skipped';
+  else delete attendance[key];
+  save('attendance',attendance);
+  renderWeekChecklist();
+}
+
+function updateStreaks(){
+  const attendance=load('attendance')||{};
+  const went=Object.values(attendance).filter(v=>v==='went').length;
+  const total=Object.keys(attendance).length;
+  const pct=total>0?Math.round(went/total*100):0;
+
+  // Calculate streak
+  let streak=0;
+  const today=new Date();
+  for(let i=0;i<60;i++){
+    const d=new Date(today);d.setDate(today.getDate()-i);
+    const dow=d.getDay();if(dow===0){continue;}// skip Sunday
+    const key=dateKey(d);
+    if(attendance[key]==='went')streak++;
+    else if(attendance[key]==='skipped')break;
+    else if(i>0)break;
+  }
+
+  // Weeks since start
+  const startDate=load('startDate')||dateKey(new Date());
+  if(!load('startDate'))save('startDate',startDate);
+  const daysSince=Math.max(0,Math.floor((new Date()-new Date(startDate))/(1000*60*60*24)));
+  const weekNum='W'+(Math.floor(daysSince/7)+1);
+
+  document.getElementById('streakCount').textContent=streak;
+  document.getElementById('totalGym').textContent=went;
+  document.getElementById('attendancePct').textContent=pct+'%';
+  document.getElementById('weeksIn').textContent=weekNum;
+}
+
+function renderMonthGrid(){
+  const container=document.getElementById('monthGrid');
+  const attendance=load('attendance')||{};
+  const today=new Date();
+  const days=[];
+  for(let i=29;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);days.push(d);}
+  container.innerHTML='';
+  days.forEach(d=>{
+    const key=dateKey(d);
+    const status=attendance[key];
+    const dot=document.createElement('div');
+    const isToday=key===dateKey(today);
+    dot.style.cssText=`height:18px;border-radius:3px;background:${status==='went'?'var(--green)':status==='skipped'?'rgba(248,113,113,.4)':'rgba(255,255,255,.05)'};border:${isToday?'1px solid var(--accent)':'1px solid transparent'};title="${d.getDate()}"`;
+    dot.title=d.toDateString()+(status?': '+status:'');
+    container.appendChild(dot);
+  });
+}
+
+// ═══════════════════════════════════════
+// WEIGHT LOG
+// ═══════════════════════════════════════
+function logWeight(){
+  const val=parseFloat(document.getElementById('weightInput').value);
+  if(!val||val<30||val>300){alert('Enter a valid weight');return;}
+  const log=load('weightLog')||[];
+  log.unshift({date:dateKey(new Date()),weight:val});
+  if(log.length>30)log.pop();
+  save('weightLog',log);
+  document.getElementById('weightInput').value='';
+  renderWeightLog();
+}
+function renderWeightLog(){
+  const log=load('weightLog')||[];
+  const el=document.getElementById('weightLog');
+  if(!log.length){el.textContent='No entries yet — log your first weight above';return;}
+  el.innerHTML=log.slice(0,8).map(e=>`<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)"><span>${e.date}</span><span style="color:var(--accent)">${e.weight} kg</span></div>`).join('');
+}
+
+// ═══════════════════════════════════════
+// CALCULATIONS
+// ═══════════════════════════════════════
+function calculateAndApply(){
+  const w=parseFloat(document.getElementById('sWeight').value);
+  const goal=parseFloat(document.getElementById('sGoal').value);
+  const h=parseFloat(document.getElementById('sHeight').value);
+  const age=parseFloat(document.getElementById('sAge').value);
+  const gender=document.getElementById('sGender').value;
+  const months=parseInt(document.getElementById('sDuration').value);
+  const name=document.getElementById('sName').value;
+
+  if(!w||!goal||!h||!age){alert('Please fill weight, goal, height and age!');return;}
+
+  const hm=h/100;
+  const bmi=(w/(hm*hm)).toFixed(1);
+  const goalBmi=(goal/(hm*hm)).toFixed(1);
+  let bmiClass,bmiLabel;
+  if(bmi<18.5){bmiClass='bmi-underweight';bmiLabel='Underweight';}
+  else if(bmi<25){bmiClass='bmi-normal';bmiLabel='Normal';}
+  else if(bmi<30){bmiClass='bmi-overweight';bmiLabel='Overweight';}
+  else{bmiClass='bmi-obese';bmiLabel='Obese';}
+
+  const bmr=gender==='male'?(10*w+6.25*h-5*age+5):(10*w+6.25*h-5*age-161);
+  const activityMult=1.2+(selectedDays.size*0.05);
+  const tdee=Math.round(bmr*activityMult);
+  const deficit=500;
+  const dailyCals=tdee-deficit;
+  const protein=Math.round(w*1.8);
+  const fats=Math.round(dailyCals*0.25/9);
+  const carbs=Math.round((dailyCals-protein*4-fats*9)/4);
+  const totalKg=Math.abs(w-goal);
+  const weeklyLoss=(totalKg/(months*4.33)).toFixed(2);
+
+  // Body fat % estimate (US Navy method approximation)
+  const bfPct=Math.round(1.2*parseFloat(bmi)+0.23*age-5.4);
+
+  // Update hero
+  document.getElementById('heroPlanTag').textContent=`${months}-Month Cut Plan`;
+  document.getElementById('heroTitle').innerHTML=`${w} <span>→</span> ${goal}<span>KG</span>`;
+  document.getElementById('heroSub').textContent=`${name||'You'} · ${age}Y · ${h}cm · ${selectedDays.size} days/week`;
+  document.getElementById('statLose').textContent=totalKg+'KG';
+  document.getElementById('statBMI').textContent=bmi;
+  document.getElementById('statProtein').textContent=protein+'g';
+  document.getElementById('statCals').textContent='~'+dailyCals;
+
+  // Diet macros
+  document.getElementById('mvalCal').textContent='~'+dailyCals+' kcal';
+  document.getElementById('mvalPro').textContent='~'+protein+'g';
+  document.getElementById('mvalCarb').textContent='~'+carbs+'g';
+  document.getElementById('mvalFat').textContent='~'+fats+'g';
+
+  // Timeline
+  updateTimeline(months,totalKg);
+
+  // BMI display
+  document.getElementById('bmiDisplay').style.display='block';
+  const card=document.getElementById('bmiCard');
+  card.className='bmi-card '+bmiClass;
+  document.getElementById('bmiNum').textContent=bmi;
+  document.getElementById('bmiLbl').textContent=bmiLabel;
+  document.getElementById('bmiTargetNote').textContent=`Goal: ${goal}kg → BMI ${goalBmi} · Est. body fat now: ~${bfPct}%`;
+  document.getElementById('calcGrid').innerHTML=`
+    <div class="calc-stat"><div class="calc-stat-val">${Math.round(bmr)}</div><div class="calc-stat-label">BMR</div></div>
+    <div class="calc-stat"><div class="calc-stat-val">${tdee}</div><div class="calc-stat-label">TDEE</div></div>
+    <div class="calc-stat"><div class="calc-stat-val">${dailyCals}</div><div class="calc-stat-label">Daily Cal</div></div>
+    <div class="calc-stat"><div class="calc-stat-val">${protein}g</div><div class="calc-stat-label">Protein</div></div>
+    <div class="calc-stat"><div class="calc-stat-val">~${bfPct}%</div><div class="calc-stat-label">Est. Body Fat</div></div>
+    <div class="calc-stat"><div class="calc-stat-val">${weeklyLoss}kg</div><div class="calc-stat-label">Loss/Week</div></div>
+  `;
+
+  save('profile',{w,goal,h,age,gender,months,name,days:[...selectedDays]});
+  closeAllPanels();
+}
+
+function updateTimeline(months,totalKg){
+  const label=document.getElementById('tipsLabel');
+  label.textContent=`${months}-Month Roadmap`;
+  const tl=document.getElementById('tipsTimeline');
+  const perMonth=(totalKg/months).toFixed(1);
+  let html='';
+  if(months<=3){
+    html=`<div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-month">Month 1 — Build the Habit</div><div class="timeline-desc">Learn movements, no ego-lifting. 0.5–1 kg/week. Big water weight drop early.</div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-month">Month 2 — Dial It In</div><div class="timeline-desc">Progressive overload, +5 min cardio. Belly visibly reducing. ~${(totalKg*.6).toFixed(0)}kg down so far.</div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-month">Month 3 — Final Push</div><div class="timeline-desc">Low-carb rest days. Push Saturday cardio. Hit goal weight. Abs visible in good light.</div></div>`;
+  } else if(months<=6){
+    html=`<div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-month">Months 1–2 — Foundation</div><div class="timeline-desc">Build habits, learn exercises. Lose ~${(perMonth*2).toFixed(0)}kg. Body recomposition begins.</div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-month">Months 3–4 — Momentum</div><div class="timeline-desc">Progressive overload kicks in. Visible change. ~${(totalKg*.55).toFixed(0)}kg down. Body fat dropping.</div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-month">Months 5–6 — Polish</div><div class="timeline-desc">Fine-tune diet. Recomp phase. Hit 10–15% body fat target. Definition clear.</div></div>`;
+  } else {
+    html=`<div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-month">Months 1–3 — Foundation</div><div class="timeline-desc">Habits, learning, adaptation. Target ~${(totalKg*.3).toFixed(0)}kg lost.</div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-month">Months 4–6 — Growth Phase</div><div class="timeline-desc">Serious muscle gain + fat loss. ~${(totalKg*.6).toFixed(0)}kg total lost.</div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-month">Months 7–${months} — Refinement</div><div class="timeline-desc">Recomposition. Fine-tune macros. Achieve and maintain 10–15% body fat goal.</div></div>`;
+  }
+  tl.innerHTML=html;
+}
+
+// ═══════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════
+function save(key,val){try{localStorage.setItem('fitos_'+key,JSON.stringify(val));}catch(e){}}
+function load(key){try{const v=localStorage.getItem('fitos_'+key);return v?JSON.parse(v):null;}catch(e){return null;}}
+function clearAllData(){if(confirm('Clear all FitOS data?')){Object.keys(localStorage).filter(k=>k.startsWith('fitos_')).forEach(k=>localStorage.removeItem(k));location.reload();}}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  // Wire exercise clicks
+  document.querySelectorAll('.exercise-item').forEach(item=>{
+    const nameEl=item.querySelector('.ex-name');
+    const targetEl=item.querySelector('.ex-target');
+    if(!nameEl)return;
+    const name=nameEl.textContent.replace(' ▸','').trim();
+    const target=targetEl?targetEl.textContent.trim():'';
+    item.addEventListener('click',()=>openExerciseModal(name,target));
+  });
+
+  // Escape key
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){closeGifModal();closeMuscleModalDirect();closeAllPanels();}
+  });
+
+  // Tracker
+  renderWeekChecklist();
+  renderWeightLog();
+
+  // Load saved profile
+  const prof=load('profile');
+  if(prof){
+    document.getElementById('sWeight').value=prof.w||'';
+    document.getElementById('sGoal').value=prof.goal||'';
+    document.getElementById('sHeight').value=prof.h||'';
+    document.getElementById('sAge').value=prof.age||'';
+    document.getElementById('sGender').value=prof.gender||'male';
+    document.getElementById('sDuration').value=prof.months||3;
+    document.getElementById('sName').value=prof.name||'';
+    if(prof.days){
+      selectedDays=new Set(prof.days);
+      document.querySelectorAll('.day-btn').forEach((btn,i)=>{
+        btn.classList.toggle('active',selectedDays.has(i+1));
+      });
+      const n=selectedDays.size;
+      document.getElementById('daysCount').textContent=`${n} day${n!==1?'s':''} selected`;
+    }
+    calculateAndApply();
+  }
+
+  // PWA install
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+});
+</script>
+</body>
+</html>
